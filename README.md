@@ -46,6 +46,18 @@ npm test
 npm run lint
 ```
 
+## Cloudflare Pages deployment
+
+Marginly can be exported as a static, device-local web app for Cloudflare Pages. Build and generate the Pages output before deploying it:
+
+```bash
+npm run build
+npm run pages:export
+npx wrangler pages deploy .pages-dist --project-name marginly
+```
+
+The generated `.pages-dist` directory is intentionally ignored by Git. No API keys, account credentials, or quote data are included in the deployment output.
+
 ## Product roadmap
 
 - Custom branding and logo upload for exported quotations
