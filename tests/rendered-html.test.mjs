@@ -28,9 +28,11 @@ test("server-renders the Marginly product shell", async () => {
   assert.doesNotMatch(html, /codex-preview|react-loading-skeleton/i);
 });
 
-test("keeps the MVP local-first and printable", async () => {
+test("keeps the product local-first, portable, and printable", async () => {
   const source = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   assert.match(source, /window\.localStorage\.setItem/);
   assert.match(source, /window\.print\(\)/);
+  assert.match(source, /Export backup/);
+  assert.match(source, /application\/json/);
   assert.doesNotMatch(source, /fetch\(|api[_-]?key|access[_-]?token/i);
 });

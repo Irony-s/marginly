@@ -1,32 +1,31 @@
 # Marginly
 
-Marginly is a local-first pricing and quotation builder for freelancers and independent consultants. It helps users prepare a client-ready quote while checking the cost, effective hourly rate, projected profit, and gross margin behind the deal.
+Marginly is a local-first pricing and quotation workspace for freelancers and independent consultants. It creates polished client quotes while revealing the projected profit, effective hourly rate, and gross margin behind each deal.
 
-## Why this project exists
+## Portfolio highlights
 
-Freelancers often build quotes around a client-facing total without checking whether the scope, hidden costs, revisions, and discounts leave enough margin. Marginly keeps the quotation and the private profitability analysis in one workspace.
+- Multi-quote library with duplicate and delete workflows
+- Hourly, fixed-fee, package, and retainer pricing modes
+- Web developer, designer, consultant, and photographer templates
+- Live profitability analysis with private cost estimates
+- Risk buffer, discount, tax, deposit, and target-rate controls
+- Device-local autosave with JSON backup import and export
+- Print-friendly client quotation and browser PDF export
+- Responsive, accessible interface with no account required
+- Extracted pricing engine with automated edge-case tests
 
-## MVP features
+## Privacy model
 
-- Editable client, project, quote, currency, and validity details
-- Service line items with hours, client rate, and private internal cost rate
-- Configurable risk buffer, discount, tax, deposit, and target hourly rate
-- Live quotation preview and profitability analysis
-- Effective hourly rate and gross-margin warnings
-- Automatic device-local draft storage
-- Print-friendly quotation and PDF export through the browser
-- Responsive layout for desktop and mobile
+Marginly has no account system, remote database, analytics, or external API. Quote data stays in the current browser's local storage. Backups are created as local JSON downloads and are imported only when the user chooses a file.
 
-## Privacy
-
-The current MVP has no account system, remote database, analytics, or external API. Quote drafts are saved only in the browser's local storage. Do not enter information on a shared device that you would not want another user of that device to access.
+Public examples use placeholder identities and `.example` contact details. Never commit API keys, access tokens, credentials, `.env` files, or real client information.
 
 ## Technology
 
-- React 19
-- TypeScript
-- Vinext and Vite
-- Cloudflare Workers-compatible output
+- React 19 and TypeScript
+- Vinext, Vite, and Cloudflare Workers-compatible output
+- Device-local persistence and portable JSON backups
+- Node.js test runner for pricing and server-rendering tests
 - OpenAI Sites deployment
 
 ## Local development
@@ -43,17 +42,14 @@ Open `http://localhost:3000`.
 ## Validation
 
 ```bash
-npm run build
 npm test
+npm run lint
 ```
 
 ## Product roadmap
 
-- Industry-specific quotation templates
-- Import and export of encrypted local backups
-- Optional quotation history and client library
-- Optional cloud sync without changing the local-first default
-
-## Security
-
-Never commit API keys, access tokens, credentials, `.env` files, or personal client data. Use placeholder content in public screenshots and examples.
+- Custom branding and logo upload for exported quotations
+- Client directory with reusable defaults
+- Quote status tracking and conversion insights
+- Optional encrypted cloud sync while keeping local-first as the default
+- Optional paid tier for custom domains, branded templates, and team sharing
