@@ -5,6 +5,7 @@ Marginly is a local-first pricing and quotation workspace for freelancers and in
 ## Portfolio highlights
 
 - Multi-quote library with duplicate and delete workflows
+- Device-local client database with reusable contact details
 - Hourly, fixed-fee, package, and retainer pricing modes
 - Web developer, designer, consultant, and photographer templates
 - Live profitability analysis with private cost estimates
@@ -16,7 +17,7 @@ Marginly is a local-first pricing and quotation workspace for freelancers and in
 
 ## Privacy model
 
-Marginly has no account system, remote database, analytics, or external API. Quote data stays in the current browser's local storage. Backups are created as local JSON downloads and are imported only when the user chooses a file.
+Marginly has no account system, remote database, analytics, or external API. Quote and client data stay in the current browser's local storage. Backups are created as local JSON downloads and are imported only when the user chooses a file. Client records are included in the portable backup alongside quotes.
 
 Public examples use placeholder identities and `.example` contact details. Never commit API keys, access tokens, credentials, `.env` files, or real client information.
 
