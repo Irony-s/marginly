@@ -47,6 +47,10 @@ npm test
 npm run lint
 ```
 
+## Hosted app
+
+[Open Marginly](https://marginly-static.arira.workers.dev/). The current release serves the static export through Cloudflare Workers Static Assets, without a runtime script, accounts, or cloud storage of client data. The export remains compatible with Cloudflare Pages. Live desktop/mobile import, restore and print-privacy checks passed on 2026-12-12.
+
 ## Cloudflare Pages deployment
 
 Marginly can be exported as a static, device-local web app for Cloudflare Pages. Build and generate the Pages output before deploying it:
