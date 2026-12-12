@@ -26,6 +26,9 @@ test("server-renders the Marginly product shell", async () => {
   assert.match(html, /Northstar Studio/);
   assert.match(html, /Private profitability check/);
   assert.match(html, /Saved client/);
+  assert.match(html, /Import templates/);
+  assert.match(html, /Restore backup/);
+  assert.doesNotMatch(html, /1 Sep 2026/);
   assert.doesNotMatch(html, /codex-preview|react-loading-skeleton/i);
 });
 
@@ -38,5 +41,7 @@ test("keeps the product local-first, portable, and printable", async () => {
   assert.match(source, /clients, activeId/);
   assert.match(source, /Save & use in quote/);
   assert.match(source, /Client database/);
+  assert.match(source, /defaultValidUntil/);
+  assert.doesNotMatch(source, /2026-09-01/);
   assert.doesNotMatch(source, /fetch\(|api[_-]?key|access[_-]?token/i);
 });

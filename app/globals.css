@@ -39,6 +39,7 @@ button { cursor: pointer; }
 .quote-tabs strong, .quote-tabs span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .quote-tabs strong { font-size: 10px; }.quote-tabs span { margin-top: 4px; font-size: 9px; opacity: .72; }
 .library-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.library-tip { grid-column: 1 / -1; margin: -10px 0 0; color: #9eabc0; font-size: 11px; line-height: 1.4; }
 .mini-button { padding: 8px 10px; border: 1px solid #53627a; border-radius: 7px; background: transparent; color: white; font-size: 10px; font-weight: 800; }
 .mini-button:hover:not(:disabled) { background: #2d405d; }.mini-button.primary-mini { background: var(--blue); border-color: var(--blue); }.mini-button:disabled { opacity: .35; cursor: not-allowed; }
 .workspace { display: grid; grid-template-columns: minmax(0,1.12fr) minmax(430px,.88fr); max-width: 1500px; margin: 0 auto; }

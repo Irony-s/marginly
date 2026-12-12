@@ -1,5 +1,4 @@
 import { cp, mkdir, rm, writeFile } from "node:fs/promises";
-import { pathToFileURL } from "node:url";
 
 const outputDirectory = new URL("../.pages-dist/", import.meta.url);
 const clientDirectory = new URL("../dist/client/", import.meta.url);
@@ -9,7 +8,7 @@ await rm(outputDirectory, { recursive: true, force: true });
 await mkdir(outputDirectory, { recursive: true });
 await cp(clientDirectory, outputDirectory, { recursive: true });
 
-const workerModuleUrl = pathToFileURL(workerUrl.pathname);
+const workerModuleUrl = new URL(workerUrl.href);
 workerModuleUrl.searchParams.set("static-export", Date.now().toString());
 const { default: worker } = await import(workerModuleUrl.href);
 

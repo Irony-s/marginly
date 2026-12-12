@@ -1,7 +1,14 @@
 "use client";
 
 import { ChangeEvent, useEffect, useMemo, useRef, useState } from "react";
-import { calculateQuote, lineRevenue, pricingDescription } from "../lib/pricing.mjs";
+import {
+  calculateQuote,
+  defaultQuoteNumber,
+  defaultValidUntil,
+  lineRevenue,
+  mergeWorkspaceData,
+  pricingDescription,
+} from "../lib/pricing.mjs";
 
 type PricingMode = "hourly" | "fixed" | "package" | "retainer";
 type LineItem = { id: string; name: string; mode: PricingMode; quantity: number; estimatedHours: number; rate: number; costRate: number };
@@ -54,8 +61,8 @@ const templateItems: Record<string, LineItem[]> = {
 const initialQuote: QuoteDraft = {
   id: "demo-quote", createdAt: "2026-08-11T00:00:00.000Z", updatedAt: "2026-08-11T00:00:00.000Z",
   businessName: "Your Studio", businessContact: "hello@yourstudio.example", clientId: initialClient.id, clientName: "Northstar Studio",
-  clientContact: "Project lead", projectName: "Marketing website redesign", quoteNumber: "Q-2026-001",
-  validUntil: "2026-09-01", currency: "USD", targetRate: 85, riskPercent: 12, discountPercent: 0,
+  clientContact: "Project lead", projectName: "Marketing website redesign", quoteNumber: defaultQuoteNumber(1),
+  validUntil: defaultValidUntil(), currency: "USD", targetRate: 85, riskPercent: 12, discountPercent: 0,
   taxPercent: 0, depositPercent: 40,
   items: templateItems.developer.map((item, index) => ({ ...item, id: `demo-item-${index + 1}` })),
   terms: "Includes two revision rounds. Additional work is billed at the agreed hourly rate. The project begins after the deposit is received.",
@@ -66,7 +73,7 @@ function freshQuote(sequence = 1, template = "developer"): QuoteDraft {
   return {
     id: id(), createdAt: timestamp, updatedAt: timestamp, businessName: "Your Studio", businessContact: "hello@yourstudio.example",
     clientId: initialClient.id, clientName: "Northstar Studio", clientContact: "Project lead", projectName: "Marketing website redesign",
-    quoteNumber: `Q-${new Date().getFullYear()}-${String(sequence).padStart(3, "0")}`, validUntil: "2026-09-01",
+    quoteNumber: defaultQuoteNumber(sequence), validUntil: defaultValidUntil(),
     currency: "USD", targetRate: 85, riskPercent: 12, discountPercent: 0, taxPercent: 0, depositPercent: 40,
     items: templateItems[template].map((item) => ({ ...item, id: id() })),
     terms: "Includes two revision rounds. Additional work is billed at the agreed hourly rate. The project begins after the deposit is received.",
@@ -78,6 +85,7 @@ function normalizeQuote(value: Partial<QuoteDraft>, sequence: number): QuoteDraf
   return {
     ...base, ...value, id: typeof value.id === "string" ? value.id : id(),
     clientId: typeof value.clientId === "string" ? value.clientId : "",
+    validUntil: typeof value.validUntil === "string" && value.validUntil.trim() ? value.validUntil : base.validUntil,
     items: Array.isArray(value.items) && value.items.length ? value.items.map((item) => ({
       id: typeof item.id === "string" ? item.id : id(), name: String(item.name || "New service"),
       mode: (["hourly", "fixed", "package", "retainer"].includes(item.mode) ? item.mode : "hourly") as PricingMode,
@@ -137,6 +145,7 @@ export default function Home() {
   const [isClientsOpen, setIsClientsOpen] = useState(false);
   const [clientDraft, setClientDraft] = useState<ClientRecord>(() => emptyClient());
   const importRef = useRef<HTMLInputElement>(null);
+  const importModeRef = useRef<"append" | "replace">("replace");
   const draft = quotes.find((quote) => quote.id === activeId) ?? quotes[0];
 
   useEffect(() => {
@@ -147,7 +156,7 @@ export default function Home() {
       const saved = window.localStorage.getItem(STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved) as { quotes?: QuoteDraft[]; clients?: ClientRecord[]; activeId?: string };
-        const restored = (parsed.quotes ?? []).map(normalizeQuote);
+        const restored = (parsed.quotes ?? []).map((quote, index) => normalizeQuote(quote, index + 1));
         if (restored.length) {
           restoredQuotes = restored; restoredId = parsed.activeId || restored[0].id;
           restoredClients = Array.isArray(parsed.clients) && parsed.clients.length ? parsed.clients.map(normalizeClient) : clientsFromQuotes(restoredQuotes);
@@ -228,15 +237,27 @@ export default function Home() {
     const link = document.createElement("a"); link.href = URL.createObjectURL(blob);
     link.download = `marginly-backup-${new Date().toISOString().slice(0, 10)}.json`; link.click(); URL.revokeObjectURL(link.href);
   };
+  const triggerImport = (mode: "append" | "replace") => {
+    importModeRef.current = mode;
+    importRef.current?.click();
+  };
   const importBackup = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0]; if (!file) return;
     try {
       const parsed = JSON.parse(await file.text()) as { quotes?: QuoteDraft[]; clients?: ClientRecord[] };
       if (!Array.isArray(parsed.quotes) || !parsed.quotes.length) throw new Error("Invalid backup");
-      const restored = parsed.quotes.map(normalizeQuote);
-      const restoredClients = Array.isArray(parsed.clients) ? parsed.clients.map(normalizeClient) : clientsFromQuotes(restored);
-      setQuotes(restored); setClients(restoredClients); setActiveId(restored[0].id);
-    } catch { window.alert("This file is not a valid Marginly backup."); }
+      const mode = importModeRef.current;
+      const offset = mode === "append" ? quotes.length : 0;
+      const incomingQuotes = parsed.quotes.map((quote, index) => normalizeQuote(quote, offset + index + 1));
+      const incomingClients = Array.isArray(parsed.clients) && parsed.clients.length
+        ? parsed.clients.map(normalizeClient)
+        : clientsFromQuotes(incomingQuotes);
+      const merged = mergeWorkspaceData({
+        existingQuotes: quotes, existingClients: clients,
+        incomingQuotes, incomingClients, mode, makeId: id,
+      });
+      setQuotes(merged.quotes); setClients(merged.clients); setActiveId(merged.activeId);
+    } catch { window.alert("This file is not a valid Marginly backup or template pack."); }
     event.target.value = "";
   };
 
@@ -255,7 +276,8 @@ export default function Home() {
     <section className="library no-print" aria-label="Quote library">
       <div className="library-copy"><span>Your quote library</span><strong>{quotes.length} local {quotes.length === 1 ? "draft" : "drafts"}</strong></div>
       <div className="quote-tabs">{quotes.map((quote) => <button className={quote.id === draft.id ? "active" : ""} key={quote.id} onClick={() => setActiveId(quote.id)}><strong>{quote.quoteNumber}</strong><span>{quote.projectName || "Untitled project"}</span></button>)}</div>
-      <div className="library-actions"><button className="mini-button primary-mini" onClick={() => addQuote()}>+ New</button><button className="mini-button" onClick={() => editClient()}>Clients ({clients.length})</button><button className="mini-button" onClick={duplicateQuote}>Duplicate</button><button className="mini-button" onClick={deleteQuote} disabled={quotes.length === 1}>Delete</button><button className="mini-button" onClick={() => importRef.current?.click()}>Import</button><input ref={importRef} hidden type="file" accept="application/json" onChange={importBackup} /></div>
+      <div className="library-actions"><button className="mini-button primary-mini" onClick={() => addQuote()}>+ New</button><button className="mini-button" onClick={() => editClient()}>Clients ({clients.length})</button><button className="mini-button" onClick={duplicateQuote}>Duplicate</button><button className="mini-button" onClick={deleteQuote} disabled={quotes.length === 1}>Delete</button><button className="mini-button" onClick={() => triggerImport("append")}>Import templates</button><button className="mini-button" onClick={() => triggerImport("replace")}>Restore backup</button><input ref={importRef} hidden type="file" accept="application/json" onChange={importBackup} /></div>
+      <p className="library-tip">Tip: Use Import templates to append JSON template packs without replacing existing drafts.</p>
     </section>
 
     {isClientsOpen && <div className="client-overlay no-print" role="dialog" aria-modal="true" aria-labelledby="client-database-title">
